@@ -4,7 +4,7 @@ Install release artifacts from code forges, with no registry: give it a
 repository, it finds the right asset for your platform, extracts it, tracks it,
 and links the executables.
 
-**Supported forges:** GitHub for now, through the `gh` CLI. Authentication is
+**Supported forges:** GitHub, through the `gh` CLI. Authentication is
 `gh`'s job (`gh auth login`), so `relget` never handles tokens.
 
 ## Install
@@ -93,9 +93,3 @@ go vet ./...
 ```
 
 The repository ships a devcontainer in `.devcontainer/`.
-
-## Roadmap
-
-- GitLab (release links + generic packages)
-- Codeberg/Forgejo/Gitea (GitHub-shaped API)
-- Bitbucket Cloud (downloads only)
