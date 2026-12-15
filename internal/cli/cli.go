@@ -38,10 +38,11 @@ const usage = `relget - install release artifacts from code forges, with no regi
 
   relget install [flags] <spec>  install a release (GitHub via gh for now)
   relget list [--json]          show installed releases
-  relget remove <spec>          remove installed releases
+  relget uninstall <spec>       remove installed releases
   relget update [spec]          reinstall at the latest (or requested) tag
   relget path <spec>            print where a release is installed
   relget version                print the version
+  relget completions bash|zsh|fish  print a completion script
 
 Specs:  host/owner/repo[@tag]     (e.g. github.com/cli/cli)
 Install flags: --asset <substring>, --exe <name>, --bin <dir>, --no-link
@@ -100,7 +101,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	case "version", "-v", "--version":
 		fmt.Fprintf(stdout, "relget %s\n", versionString())
 		return 0
-	case "install", "list", "ls", "remove", "rm", "update", "upgrade", "path":
+	case "completions":
+		return completions(args[1:], stdout, stderr)
+	case "install", "list", "ls", "uninstall", "update", "upgrade", "path":
 	default:
 		fmt.Fprint(stdout, usage)
 		return 0
@@ -116,8 +119,8 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return cmdInstall(ctx, s, args[1:], stdout, stderr)
 	case "list", "ls":
 		return cmdList(s, args[1:], stdout, stderr)
-	case "remove", "rm":
-		return cmdRemove(s, args[1:], stdout, stderr)
+	case "uninstall":
+		return cmdUninstall(s, args[1:], stdout, stderr)
 	case "update", "upgrade":
 		return cmdUpdate(ctx, s, args[1:], stdout, stderr)
 	case "path":
@@ -199,14 +202,14 @@ func cmdList(s install.Store, args []string, out, errOut io.Writer) int {
 	return 0
 }
 
-func cmdRemove(s install.Store, args []string, out, errOut io.Writer) int {
+func cmdUninstall(s install.Store, args []string, out, errOut io.Writer) int {
 	pos, _, err := parseFlags(args, nil, nil)
 	if err != nil {
 		fmt.Fprintf(errOut, "relget: %v\n", err)
 		return 1
 	}
 	if len(pos) != 1 {
-		fmt.Fprintln(errOut, "relget: remove takes one spec, e.g. cli/cli")
+		fmt.Fprintln(errOut, "relget: uninstall takes one spec, e.g. github.com/cli/cli")
 		return 1
 	}
 	spec, err := forge.ParseSpec(pos[0])
