@@ -197,7 +197,7 @@ func cmdList(s install.Store, args []string, out, errOut io.Writer) int {
 		return 0
 	}
 	for _, m := range metas {
-		fmt.Fprintf(out, "%-15s %-30s %s\n", m.Host, m.Project, m.Tag)
+		fmt.Fprintln(out, m)
 	}
 	return 0
 }

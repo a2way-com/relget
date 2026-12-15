@@ -41,6 +41,24 @@ func TestParseFlags(t *testing.T) {
 	}
 }
 
+func TestListText(t *testing.T) {
+	root, bin := t.TempDir(), t.TempDir()
+	t.Setenv("RELGET_DATA_DIR", root)
+	t.Setenv("RELGET_BIN_DIR", bin)
+	s := install.Store{Root: root, Bin: bin}
+	spec := forge.Spec{Host: "github.com", Project: "o/r", Tag: "v1"}
+	if err := s.SaveMeta(s.TagDir(spec, "v1"), install.Meta{Host: "github.com", Project: "o/r", Tag: "v1"}); err != nil {
+		t.Fatal(err)
+	}
+	var out, errOut bytes.Buffer
+	if code := Run(context.Background(), []string{"list"}, &out, &errOut); code != 0 {
+		t.Fatalf("list = %d, %q", code, errOut.String())
+	}
+	if got := out.String(); got != "github.com/o/r@v1\n" {
+		t.Fatalf("out = %q", got)
+	}
+}
+
 func TestListJSON(t *testing.T) {
 	root, bin := t.TempDir(), t.TempDir()
 	t.Setenv("RELGET_DATA_DIR", root)
