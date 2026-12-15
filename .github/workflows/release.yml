@@ -19,16 +19,19 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: build binaries
+      - name: build archives
         run: |
           set -euo pipefail
           mkdir -p dist
           for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64; do
             os=${target%/*}
             arch=${target#*/}
-            GOOS=$os GOARCH=$arch go build -trimpath -ldflags "-s -w -X github.com/a2way-com/relget/internal/cli.Version=${GITHUB_REF_NAME#v}" -o "dist/relget-$os-$arch" .
+            work=$(mktemp -d)
+            GOOS=$os GOARCH=$arch go build -trimpath -ldflags "-s -w -X github.com/a2way-com/relget/internal/cli.Version=${GITHUB_REF_NAME#v}" -o "$work/relget" .
+            tar -C "$work" -czf "dist/relget-$os-$arch.tar.gz" relget
+            rm -rf "$work"
           done
-          (cd dist && sha256sum relget-* > relget-checksums.txt)
+          (cd dist && sha256sum relget-*.tar.gz > relget-checksums.txt)
       - name: publish
         env:
           GH_TOKEN: ${{ github.token }}
