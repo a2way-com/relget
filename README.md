@@ -21,6 +21,14 @@ os=$(uname -s | tr A-Z a-z); arch=$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aa
 needed because GitHub does not preserve the executable bit. The bootstrap
 binary then installs the same release through relget itself.
 
+Shell completions:
+
+```bash
+relget completions bash > ~/.local/share/bash-completion/completions/relget
+relget completions zsh  > ~/.zsh/completions/_relget
+relget completions fish > ~/.config/fish/completions/relget.fish
+```
+
 ## Usage
 
 ```bash
@@ -32,8 +40,8 @@ relget list --json
 relget path github.com/cli/cli        # where it lives
 relget update                         # reinstall everything at latest
 relget update github.com/sharkdp/fd --dry-run
-relget remove github.com/cli/cli      # all tags
-relget remove github.com/cli/cli@v2.0.0 # one tag
+relget uninstall github.com/cli/cli      # all tags
+relget uninstall github.com/cli/cli@v2.0.0 # one tag
 ```
 
 Specs are `host/owner/repo[@tag]`; the host is required (no forge is the
