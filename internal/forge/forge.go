@@ -24,14 +24,14 @@ type Forge interface {
 	Download(ctx context.Context, spec Spec, asset Asset, dir string) (string, error)
 }
 
-// For picks the forge for a spec's host. Only GitHub is supported for now,
-// through the gh CLI (which owns authentication).
+// For picks the forge for a spec's host. GitHub is supported through the
+// gh CLI (which owns authentication).
 func For(spec Spec) (Forge, error) {
 	h := strings.ToLower(spec.Host)
 	if h == "github.com" || strings.Contains(h, "github") {
 		return &GitHub{}, nil
 	}
-	return nil, fmt.Errorf("only GitHub (through the gh CLI) is supported for now, got %q", spec.Host)
+	return nil, fmt.Errorf("unsupported host %q: use GitHub through the gh CLI", spec.Host)
 }
 
 // splitOwnerRepo requires exactly owner/repo.

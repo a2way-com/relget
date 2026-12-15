@@ -36,7 +36,7 @@ func versionString() string {
 
 const usage = `relget - install release artifacts from code forges, with no registry.
 
-  relget install [flags] <spec>  install a release (GitHub via gh for now)
+  relget install [flags] <spec>  install a release (GitHub via gh)
   relget list [--json]          show installed releases
   relget uninstall <spec>       remove installed releases
   relget update [spec]          reinstall at the latest (or requested) tag
