@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"runtime/debug"
 	"slices"
 	"strings"
 
@@ -13,11 +14,25 @@ import (
 	"github.com/a2way-com/relget/internal/install"
 )
 
-// Version is the released version. The release workflow overrides it with
-// the pushed tag:
+// Version is the released version. The release workflow sets it from the
+// pushed tag:
 //
 //	go build -ldflags "-X github.com/a2way-com/relget/internal/cli.Version=1.2.3"
-var Version = "0.1.0"
+var Version = ""
+
+// versionString prefers the linked version, then the module version that
+// `go install` records, then "dev".
+func versionString() string {
+	if Version != "" {
+		return Version
+	}
+	if info, ok := debug.ReadBuildInfo(); ok {
+		if v := info.Main.Version; v != "" && v != "(devel)" && !strings.HasPrefix(v, "v0.0.0-") {
+			return v
+		}
+	}
+	return "dev"
+}
 
 const usage = `relget - install release artifacts from code forges, with no registry.
 
@@ -83,7 +98,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		fmt.Fprint(stdout, usage)
 		return 0
 	case "version", "-v", "--version":
-		fmt.Fprintf(stdout, "relget %s\n", Version)
+		fmt.Fprintf(stdout, "relget %s\n", versionString())
 		return 0
 	case "install", "list", "ls", "remove", "rm", "update", "upgrade", "path":
 	default:
