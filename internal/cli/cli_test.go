@@ -1,0 +1,70 @@
+package cli
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"strings"
+	"testing"
+
+	"github.com/a2way-com/relget/internal/forge"
+	"github.com/a2way-com/relget/internal/install"
+)
+
+func TestVersion(t *testing.T) {
+	var out, errOut bytes.Buffer
+	if code := Run(context.Background(), []string{"version"}, &out, &errOut); code != 0 {
+		t.Fatalf("version = %d, %q", code, errOut.String())
+	}
+	if !strings.Contains(out.String(), "relget") {
+		t.Fatalf("out = %q", out.String())
+	}
+}
+
+func TestParseFlags(t *testing.T) {
+	pos, f, err := parseFlags([]string{"cli/cli", "--asset", "linux", "--no-link"},
+		[]string{"asset"}, []string{"no-link"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pos) != 1 || pos[0] != "cli/cli" || f.values["asset"] != "linux" || !f.bools["no-link"] {
+		t.Fatalf("pos=%v values=%v bools=%v", pos, f.values, f.bools)
+	}
+	_, f, err = parseFlags([]string{"--asset=zip"}, []string{"asset"}, nil)
+	if err != nil || f.values["asset"] != "zip" {
+		t.Fatalf("err=%v values=%v", err, f.values)
+	}
+	for _, bad := range [][]string{{"--nope"}, {"--asset"}, {"--no-link=1"}} {
+		if _, _, err := parseFlags(bad, []string{"asset"}, []string{"no-link"}); err == nil {
+			t.Errorf("parseFlags(%v) should fail", bad)
+		}
+	}
+}
+
+func TestListJSON(t *testing.T) {
+	root, bin := t.TempDir(), t.TempDir()
+	t.Setenv("RELGET_DATA_DIR", root)
+	t.Setenv("RELGET_BIN_DIR", bin)
+	s := install.Store{Root: root, Bin: bin}
+	spec := forge.Spec{Host: "github.com", Project: "o/r", Tag: "v1"}
+	dir := s.TagDir(spec, "v1")
+	if err := s.SaveMeta(dir, install.Meta{Host: "github.com", Project: "o/r", Tag: "v1", Asset: "tool.tar.gz"}); err != nil {
+		t.Fatal(err)
+	}
+	var out, errOut bytes.Buffer
+	if code := Run(context.Background(), []string{"list", "--json"}, &out, &errOut); code != 0 {
+		t.Fatalf("list = %d, %q", code, errOut.String())
+	}
+	var rows []struct {
+		Host    string `json:"host"`
+		Project string `json:"project"`
+		Tag     string `json:"tag"`
+		Path    string `json:"path"`
+	}
+	if err := json.Unmarshal(out.Bytes(), &rows); err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 1 || rows[0].Project != "o/r" || rows[0].Tag != "v1" || rows[0].Path != dir {
+		t.Fatalf("rows = %#v", rows)
+	}
+}
