@@ -176,17 +176,19 @@ func cmdList(s install.Store, args []string, out, errOut io.Writer) int {
 	}
 	if f.bools["json"] {
 		type row struct {
-			Host    string   `json:"host"`
-			Project string   `json:"project"`
-			Tag     string   `json:"tag"`
-			Asset   string   `json:"asset"`
-			Links   []string `json:"links,omitempty"`
-			Path    string   `json:"path"`
+			Host      string   `json:"host"`
+			Project   string   `json:"project"`
+			Requested string   `json:"requested,omitempty"`
+			Tag       string   `json:"tag"`
+			Asset     string   `json:"asset"`
+			Links     []string `json:"links,omitempty"`
+			Path      string   `json:"path"`
 		}
 		rows := make([]row, 0, len(metas))
 		for _, m := range metas {
 			rows = append(rows, row{
-				Host: m.Host, Project: m.Project, Tag: m.Tag, Asset: m.Asset,
+				Host: m.Host, Project: m.Project, Requested: m.Requested,
+				Tag: m.Tag, Asset: m.Asset,
 				Links: m.Links, Path: s.TagDir(m.Spec(), m.Tag),
 			})
 		}

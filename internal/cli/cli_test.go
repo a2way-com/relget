@@ -66,7 +66,7 @@ func TestListJSON(t *testing.T) {
 	s := install.Store{Root: root, Bin: bin}
 	spec := forge.Spec{Host: "github.com", Project: "o/r", Tag: "v1"}
 	dir := s.TagDir(spec, "v1")
-	if err := s.SaveMeta(dir, install.Meta{Host: "github.com", Project: "o/r", Tag: "v1", Asset: "tool.tar.gz"}); err != nil {
+	if err := s.SaveMeta(dir, install.Meta{Host: "github.com", Project: "o/r", Requested: "v1", Tag: "v1", Asset: "tool.tar.gz"}); err != nil {
 		t.Fatal(err)
 	}
 	var out, errOut bytes.Buffer
@@ -74,15 +74,16 @@ func TestListJSON(t *testing.T) {
 		t.Fatalf("list = %d, %q", code, errOut.String())
 	}
 	var rows []struct {
-		Host    string `json:"host"`
-		Project string `json:"project"`
-		Tag     string `json:"tag"`
-		Path    string `json:"path"`
+		Host      string `json:"host"`
+		Project   string `json:"project"`
+		Requested string `json:"requested"`
+		Tag       string `json:"tag"`
+		Path      string `json:"path"`
 	}
 	if err := json.Unmarshal(out.Bytes(), &rows); err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 1 || rows[0].Project != "o/r" || rows[0].Tag != "v1" || rows[0].Path != dir {
+	if len(rows) != 1 || rows[0].Project != "o/r" || rows[0].Requested != "v1" || rows[0].Tag != "v1" || rows[0].Path != dir {
 		t.Fatalf("rows = %#v", rows)
 	}
 }
