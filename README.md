@@ -9,16 +9,17 @@ and links the executables.
 
 ## Install
 
-Every release publishes raw binaries with stable names, so the latest one
-needs no version in the URL. This picks the right asset for the platform:
+Every release publishes one archive per platform with stable names, so the
+latest one needs no version in the URL:
 
 ```bash
-os=$(uname -s | tr A-Z a-z); arch=$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/'); wget -O /tmp/relget "https://github.com/a2way-com/relget/releases/latest/download/relget-$os-$arch" && chmod +x /tmp/relget && /tmp/relget install github.com/a2way-com/relget
+os=$(uname -s | tr A-Z a-z); arch=$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/'); wget -O /tmp/relget.tar.gz "https://github.com/a2way-com/relget/releases/latest/download/relget-$os-$arch.tar.gz" && tar -xzf /tmp/relget.tar.gz -C /tmp && /tmp/relget install github.com/a2way-com/relget
 ```
 
 `uname -s` gives `Linux`/`Darwin` and `uname -m` gives `x86_64`, `aarch64` or
-`arm64`, so the asset is `relget-<os>-<arch>` on any machine. The `chmod` is
-needed because GitHub does not preserve the executable bit. The bootstrap
+`arm64`, so the asset is `relget-<os>-<arch>.tar.gz` on any machine. The
+archive contains a binary named `relget`, so the installed command is
+`relget` whatever the platform-suffixed download is called. The bootstrap
 binary then installs the same release through relget itself.
 
 Shell completions:
