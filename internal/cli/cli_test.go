@@ -68,3 +68,23 @@ func TestListJSON(t *testing.T) {
 		t.Fatalf("rows = %#v", rows)
 	}
 }
+
+func TestCompletions(t *testing.T) {
+	for shell, want := range map[string]string{
+		"bash": "_relget",
+		"zsh":  "#compdef relget",
+		"fish": "complete -c relget",
+	} {
+		var out, errOut bytes.Buffer
+		if code := Run(context.Background(), []string{"completions", shell}, &out, &errOut); code != 0 {
+			t.Fatalf("completions %s = %d, %q", shell, code, errOut.String())
+		}
+		if !strings.Contains(out.String(), want) {
+			t.Fatalf("completions %s missing %q: %q", shell, want, out.String())
+		}
+	}
+	var out, errOut bytes.Buffer
+	if code := Run(context.Background(), []string{"completions", "tcsh"}, &out, &errOut); code != 1 {
+		t.Fatal("unknown shell should fail")
+	}
+}
